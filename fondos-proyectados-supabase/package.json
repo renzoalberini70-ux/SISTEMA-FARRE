@@ -1,0 +1,10 @@
+{
+  "name": "fondos-proyectados-supabase",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fondos proyectados de cuentas corrientes (Supabase + web estática)",
+  "scripts": {
+    "dev": "npx serve .",
+    "test": "node --test test/proyeccion.test.js"
+  }
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fondos Proyectados</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231f3a5f%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22%3EFP%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="login" hidden>
+  <form id="loginForm" class="login-card">
+    <p id="noAutorizado" class="banner" hidden></p>
+    <div class="brand-mark">FP</div>
+    <h1>Fondos Proyectados</h1>
+    <p class="muted">Cuentas corrientes · cobranzas estimadas</p>
+    <label>Email<input name="usuario" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input name="clave" type="password" autocomplete="current-password" required></label>
+    <p id="loginError" class="error" hidden></p>
+    <button class="btn primary" type="submit">Ingresar</button>
+    <button class="link" type="button" id="olvide">Olvidé mi contraseña</button>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark sm">FP</span><span>Fondos<br><b>Proyectados</b></span></div>
+    <nav id="nav">
+      <a data-view="resumen" class="active">Resumen</a>
+      <a data-view="facturas">Facturas con saldo</a>
+      <a data-view="importar">Importar Excel</a>
+      <div class="nav-sep">Configuración</div>
+      <a data-view="clientes">Clientes y forma de pago</a>
+      <a data-view="condiciones">Calendario de pagos</a>
+      <a data-view="exclusiones">Obras y canjes</a>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="usuarioActual" class="muted"></span>
+      <a id="btnClave">Cambiar contraseña</a>
+      <a id="btnSalir">Salir</a>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <h2 id="titulo">Resumen</h2>
+      <div class="controls">
+        <label class="ctl">Fecha de proyección
+          <input type="date" id="fechaProy">
+        </label>
+        <label class="ctl">Importación
+          <select id="selImport"></select>
+        </label>
+        <button class="btn" id="btnExportar">Exportar a Excel</button>
+      </div>
+    </header>
+
+    <div id="aviso" class="banner" hidden></div>
+
+    <!-- RESUMEN -->
+    <section class="view" id="v-resumen">
+      <div class="kpis" id="kpis"></div>
+      <div class="kpis secondary" id="kpis2"></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-h"><h3>Cuándo entra la plata</h3><span class="muted">por semana (fecha estimada de cobro)</span></div>
+          <div id="agenda"></div>
+        </div>
+        <div class="card" id="cardSinCond">
+          <div class="card-h"><h3>Clientes sin forma de pago</h3><span class="muted">su saldo no se proyecta</span></div>
+          <div id="sinCond"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Fondos por cliente</h3><input class="search" id="buscaCli" placeholder="Buscar cliente…"></div>
+        <div class="table-wrap"><table id="tPorCliente"></table></div>
+      </div>
+    </section>
+
+    <!-- FACTURAS -->
+    <section class="view" id="v-facturas" hidden>
+      <div class="card">
+        <div class="card-h">
+          <div class="filters">
+            <input class="search" id="buscaFac" placeholder="Buscar cliente, código o comprobante…">
+            <select id="filtroEstado">
+              <option value="">Todas</option>
+              <option value="OK" selected>A cobrar (OK)</option>
+              <option value="REVISAR">Revisar (sin forma de pago)</option>
+              <option value="EXCLUIDA">Excluidas (obras / canjes)</option>
+              <option value="SIN SALDO">Sin saldo</option>
+            </select>
+          </div>
+          <span class="muted" id="cuentaFac"></span>
+        </div>
+        <div class="table-wrap"><table id="tFacturas"></table></div>
+      </div>
+    </section>
+
+    <!-- IMPORTAR -->
+    <section class="view" id="v-importar" hidden>
+      <div class="card">
+        <h3>Subir facturas con saldo</h3>
+        <p class="muted">Subí el Excel (.xlsx) que exportás del sistema, igual que el que pegabas en la HOJA DE TRABAJO.
+          No hace falta filtrar ni borrar nada: el sistema descarta solo las facturas sin saldo y las de clientes de obras y canjes.</p>
+        <label class="drop" id="drop">
+          <input type="file" id="archivo" accept=".xlsx" hidden>
+          <strong>Arrastrá el archivo acá</strong><span class="muted">o hacé clic para elegirlo</span>
+        </label>
+        <div id="resImport"></div>
+      </div>
+      <div class="card">
+        <h3>Historial de importaciones</h3>
+        <div class="table-wrap"><table id="tImports"></table></div>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section class="view" id="v-clientes" hidden>
+      <div class="card">
+        <h3>Agregar / modificar cliente</h3>
+        <form id="fCliente" class="row-form">
+          <input name="codigo" placeholder="Código" required>
+          <input name="razon_social" placeholder="Razón social">
+          <select name="condicion_id" class="selCond"></select>
+          <button class="btn primary">Guardar</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Clientes</h3><input class="search" id="buscaClientes" placeholder="Buscar…"></div>
+        <div class="table-wrap"><table id="tClientes"></table></div>
+      </div>
+    </section>
+
+    <!-- CONDICIONES -->
+    <section class="view" id="v-condiciones" hidden>
+      <div class="card">
+        <h3 id="tituloCond">Nueva condición de pago</h3>
+        <p class="muted">Cada tramo es un vencimiento: días desde la fecha de factura y qué % del saldo se cobra ese día. Los % tienen que sumar 100.</p>
+        <form id="fCond">
+          <input type="hidden" name="id">
+          <label class="full">Nombre <input name="nombre" placeholder="Ej: 30-60 dias ff" required></label>
+          <table class="tramos"><thead><tr><th>Días desde factura</th><th>% del saldo</th><th></th></tr></thead><tbody id="tramosBody"></tbody></table>
+          <div class="actions">
+            <button type="button" class="btn" id="addTramo">+ Tramo</button>
+            <button type="button" class="btn" id="iguales">Repartir en partes iguales</button>
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="cancelCond" hidden>Cancelar</button>
+            <button class="btn primary">Guardar condición</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Condiciones configuradas</h3>
+        <div class="table-wrap"><table id="tCond"></table></div>
+      </div>
+    </section>
+
+    <!-- EXCLUSIONES -->
+    <section class="view" id="v-exclusiones" hidden>
+      <div class="card">
+        <h3>Excluir cliente</h3>
+        <p class="muted">Las facturas de estos clientes no se tienen en cuenta en la proyección (equivale a la hoja "NO TENER EN CUENTA").</p>
+        <form id="fExcl" class="row-form">
+          <input name="codigo" placeholder="Código de cliente" required>
+          <input name="motivo" placeholder="Motivo" list="motivos" required>
+          <datalist id="motivos"><option value="CANJE"><option value="OBRAS SFM"></datalist>
+          <button class="btn primary">Agregar</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Clientes excluidos</h3>
+        <div class="table-wrap"><table id="tExcl"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/proyeccion.js"></script>
+<script src="js/importar.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
